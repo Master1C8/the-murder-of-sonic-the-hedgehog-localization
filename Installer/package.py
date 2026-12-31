@@ -51,7 +51,7 @@ def package(platform):
     run(sys.executable, "-B", HERE/"build.py", platform)
     check(verify_source() == commit, "Source changed during build")
     mac = platform == "macos"
-    out = output(platform)
+    out = output()
     product = out/("Murder of Sonic — VN Revival.app" if mac else "VN Revival Sonic Installer.exe")
     plan = json.loads((HERE/f"acceptance-{platform}.json").read_text())
     check(plan["installerRevision"] == out.name, "Installer revision mismatch")

@@ -1,6 +1,25 @@
 # Installer checkpoint
 
-## Windows compact footer · revision r5
+## macOS compact footer · revision r5
+
+- Ported the approved Windows layout to SwiftUI and retained the previously
+  approved macOS application icon. Both platforms carry installer r5, with
+  macOS bundle build 205 and translation 0.2.1. The engine and game inputs
+  retain their existing pins.
+- The native SwiftUI render uses synthetic state and covers Install,
+  Launch Game with secondary actions, and a reduced window with a log
+  and an error. The reference is
+  dist/native/r5/preview/macos-aligned/ready.webp. Its 1280 × 802 WebP
+  SHA-256 is 1bcc0d9eea8a0979bab17d3f9731a1a2b88425b389fb10db985bae0498c8e264.
+  Each preview has an adjacent provenance receipt.
+- The distributable is a ZIP with a universal (arm64 and x86_64) .app,
+  ad-hoc signed, for macOS 14 or later. The 30 page variants preserve
+  the locale marker in the outer app name. See Installer/README.md.
+- Actual first launch, native input, installation on a disposable matching
+  Steam copy and localized game launch require separate acceptance.
+  The SwiftUI renderer does not execute installer operations.
+
+## Windows compact footer · revision r5 (before the macOS port)
 
 - Windows alone advances to r5. Keep macOS at r4, translation 0.2.1,
   engine 0.2.0 and the existing download-language order.

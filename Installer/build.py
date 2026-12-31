@@ -19,8 +19,8 @@ TARGET = ROOT / ".build/sonic-rust"
 ENV = dict(os.environ, MACOSX_DEPLOYMENT_TARGET="14.0", CARGO_TARGET_DIR=str(TARGET))
 
 
-def output(platform):
-    return ROOT / "dist/native" / ("r5" if platform == "windows" else "r4")
+def output():
+    return ROOT / "dist/native/r5"
 
 
 def run(*args, cwd=HERE, capture=False):
@@ -74,6 +74,13 @@ def windows(stage):
     return exe
 
 
+def macos_icons(dest):
+    dest.mkdir()
+    for source in sorted((HERE/"icons").glob("*.svg")):
+        run("magick", "-background", "none", "-density", "192", source,
+            "-resize", "54x54", "PNG32:" + str(dest/(source.stem+".png")))
+
+
 def macos(stage):
     bank = verify_inputs("macos")
     bundle = stage/"Murder of Sonic — VN Revival.app"
@@ -82,7 +89,7 @@ def macos(stage):
     assets.mkdir(parents=True)
     (contents/"MacOS").mkdir()
     info = plistlib.loads((ROOT/"App/Info.plist").read_bytes())
-    info.update(CFBundleDevelopmentRegion="en", CFBundleVersion="204",
+    info.update(CFBundleDevelopmentRegion="en", CFBundleVersion="205",
                 CFBundleIdentifier="fun.vnrevival.sonic.native")
     (contents/"Info.plist").write_bytes(plistlib.dumps(info))
     dest = contents/"MacOS"/info["CFBundleExecutable"]
@@ -99,6 +106,7 @@ def macos(stage):
     check(set(run("xcrun", "lipo", "-archs", dest, capture=True).split()) == {"arm64", "x86_64"},
           "Missing macOS architecture")
     shutil.copyfile(ROOT/"App/App.icns", assets/"App.icns")
+    macos_icons(assets/"InstallerIcons")
     shutil.copyfile(bank, assets/bank.name)
     run("codesign", "--force", "--sign", "-", bundle)
     run("codesign", "--verify", "--all-architectures", "--strict", bundle)
@@ -118,7 +126,7 @@ def main():
     for name, build in [("windows", windows), ("macos", macos)]:
         if args.platform not in ("all", name):
             continue
-        out = output(name)
+        out = output()
         out.mkdir(parents=True, exist_ok=True)
         prepare(name)
         with tempfile.TemporaryDirectory(dir=out) as tmp:

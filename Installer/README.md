@@ -2,7 +2,7 @@
 
 The new development path uses the shared Rust engine, a Steam-specific adapter
 and native Win32 and SwiftUI windows. Release 0.2.1 supplies the unchanged
-translations. The installer revision is r5 on Windows and r4 on macOS. The previous
+translations. The installer revision is r5 on Windows and macOS. The previous
 builders and their original mode remain available for archival recovery.
 
 ## Build
@@ -29,7 +29,7 @@ cargo clippy --release --locked --target x86_64-pc-windows-gnu --all-targets -- 
 Use the macos or windows build argument to select one platform. Both builders
 restore the pinned release inputs through Scripts/restore_archival_inputs.py,
 validate the full input tree and generate a compressed bank and compiled index.
-Windows output goes under dist/native/r5 and macOS under dist/native/r4.
+Windows and macOS outputs go under dist/native/r5.
 The EXE embeds the bank as RCDATA 102. Both
 platforms use their pinned xdelta3 helper and license from the restored bank.
 The helper runs from a private temporary directory using fixed filenames.
@@ -57,8 +57,8 @@ game="$PWD"
   "$game"/dist/native/r5/Sonic-windows-*.vnr-base.zip \
   "$game/Installer/acceptance-windows.json" "$game/dist/native/r5/pages-windows")
 (cd ../SiteForMods && node --import tsx scripts/prepare-installer-downloads.ts \
-  "$game"/dist/native/r4/Sonic-macos-*.vnr-base.zip \
-  "$game/Installer/acceptance-macos.json" "$game/dist/native/r4/pages-macos")
+  "$game"/dist/native/r5/Sonic-macos-*.vnr-base.zip \
+  "$game/Installer/acceptance-macos.json" "$game/dist/native/r5/pages-macos")
 ~~~
 
 ## Window design
@@ -73,8 +73,12 @@ display scales. Verify the status stays clear of Uninstall and Reinstall with
 details collapsed, then expand the log and check Copy Log, Save Log and Cancel.
 Check the bottom links in both views.
 
-Use Installer/preview.py to render the macOS view with inert controls and a
-synthetic selection. The renderer does not link the installer or launch Steam.
+The macOS dialog uses the same palette, window proportions and five contact
+icons with SwiftUI controls and an AppKit title bar. When the window moves to
+another display it fits that display's work area. Use Installer/preview.py
+with a new output directory to render the SwiftUI view with inert controls,
+including the smaller log view. The renderer does not link the installer or
+launch Steam.
 
 ## Player flow
 
