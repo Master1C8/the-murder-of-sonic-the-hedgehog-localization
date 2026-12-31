@@ -2,7 +2,7 @@
 
 The new development path uses the shared Rust engine, a Steam-specific adapter
 and native Win32 and SwiftUI windows. Release 0.2.1 supplies the unchanged
-translations. The new installer revision is r3 on both platforms. The previous
+translations. The new installer revision is r4 on both platforms. The previous
 builders and their original mode remain available for archival recovery.
 
 ## Build
@@ -28,7 +28,7 @@ cargo clippy --release --locked --target x86_64-pc-windows-gnu --all-targets -- 
 Use the macos or windows build argument to select one platform. Both builders
 restore the pinned release inputs through Scripts/restore_archival_inputs.py,
 validate the full input tree and generate a compressed bank and compiled index.
-Output goes under dist/native. The EXE embeds the bank as RCDATA 102. Both
+Output goes under dist/native/r4. The EXE embeds the bank as RCDATA 102. Both
 platforms use their pinned xdelta3 helper and license from the restored bank.
 The helper runs from a private temporary directory using fixed filenames.
 PowerShell, Python and a compiler are unnecessary on the player's machine.
@@ -42,6 +42,19 @@ the game and never publishes an archive.
 python3 -B Installer/package.py macos
 ~~~
 
+The generated .vnr-base.zip is the source for localized downloads. Use the
+SiteForMods offline builder from the game root with a new output directory.
+It produces the exact ZIPs and plans used by the acceptance checker, plus
+record.json for matching website evidence. The original platform plans
+supply the complete inventory. Never distribute the neutral base as a variant.
+
+~~~sh
+game="$PWD"
+(cd ../SiteForMods && node --import tsx scripts/prepare-installer-downloads.ts \
+  "$game"/dist/native/r4/Sonic-macos-*.vnr-base.zip \
+  "$game/Installer/acceptance-macos.json" "$game/dist/native/r4/pages-macos")
+~~~
+
 The windows argument is reserved for the approved Windows design.
 Use Installer/preview.py to render the macOS view with inert controls and a
 synthetic selection. The renderer does not link the installer or launch Steam.
@@ -49,7 +62,11 @@ synthetic selection. The renderer does not link the installer or launch Steam.
 ## Player flow
 
 Close the game. Select the registered Steam copy or browse to its folder.
-Choose a language and select Install. After a successful installation, Launch
+Check the proposed language and select Install. The installed language of
+this copy wins, followed by the page marker in the EXE or outer app name
+(for example [ru]), then preferred OS languages. If none match, choose a
+language manually. A manual selection overrides the proposal. The UI remains
+English. Renaming the ZIP does not affect this choice. After a successful installation, Launch
 Game opens Steam. If several copies are registered, launch the intended copy
 through Steam directly. Reopen the installer to change language, repair, recover
 or uninstall. Show Details exposes the session log. No log is sent automatically.

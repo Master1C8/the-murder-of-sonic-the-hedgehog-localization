@@ -1,5 +1,21 @@
 # Installer checkpoint
 
+## Download language · revision r4
+
+- Translation 0.2.1, engine 0.2.0 at 7a26086f11a08bf87a5d081d03a16045167e3771.
+  The basename-v1 contract uses the actual outer .app or Windows EXE name.
+  Restore the verified installed locale per copy, then try the page hint,
+  OS preferences and manual selection. Refresh keeps a pending override.
+  A missing match never installs the first language by default.
+- See Installer/README.md for the neutral base, page-specific plans and
+  archived ZIP identities. Keep r3 evidence separate. The approved macOS
+  layout and icon are retained with updated revision text and a placeholder
+  in the existing picker when no language matches.
+- Rust tests exercise all 30 hints with both extensions and an explicit
+  override. The bank tests still substitute the original game assembly.
+  Real installer launches, OS preference discovery on each platform,
+  game acceptance, Windows design approval and site rollout remain pending.
+
 ## Native engine migration · 2026-12-31
 
 - Canonical game source started at d9213cfbc4b650f73be80e46c54a340f26fd941a.

@@ -17,7 +17,7 @@ private final class Installer: NSObject, ObservableObject, NSWindowDelegate, NSA
     let languages = (0..<30).map { text(5, $0) }
     @Published var copies = [String]()
     @Published var selected = -1
-    @Published var language = 0
+    @Published var language = -1
     @Published var busy = false
     @Published var message = ""
     @Published var log = ""
@@ -47,7 +47,7 @@ private final class Installer: NSObject, ObservableObject, NSWindowDelegate, NSA
         }
         copies = (0..<(Int(text(1)) ?? 0)).map { text(2, $0) }
         selected = Int(text(3)) ?? -1
-        language = Int(text(4)) ?? 0
+        language = Int(text(4)) ?? -1
         action = text(6)
         removable = text(7) == "true"
         launch = text(8) == "true"
@@ -125,7 +125,7 @@ private struct Content: View {
                     .font(.headline).multilineTextAlignment(.center).foregroundStyle(cream)
                 Spacer()
                 Text("30 languages").foregroundStyle(cream)
-                Text("Steam · Game 1.01\nTranslation 0.2.1 · r3").font(.caption)
+                Text("Steam · Game 1.01\nTranslation 0.2.1 · r4").font(.caption)
                     .multilineTextAlignment(.center).foregroundStyle(cream.opacity(0.82))
             }.padding(.vertical, 38).frame(width: 220).background(espresso)
             Rectangle().fill(gold).frame(width: 5)
@@ -149,6 +149,7 @@ private struct Content: View {
                                 .truncationMode(.middle).help(model.copies[model.selected]).textSelection(.enabled)
                         }
                         Picker("Language", selection: Binding(get: { model.language }, set: { model.send("locale:\($0)") })) {
+                            if model.language < 0 { Text("Select a language").tag(-1) }
                             ForEach(model.languages.indices, id: \.self) { i in Text(model.languages[i]).tag(i) }
                         }.disabled(model.busy || model.action == "Recover")
                         Text(model.message).foregroundStyle(model.failed ? .red : espresso)
@@ -192,7 +193,7 @@ private struct Content: View {
                         link("Website", "globe", "https://vnrevival.fun")
                         link("Discord", "bubble.left", "https://vnrevival.fun/discord")
                         link("Telegram", "paperplane", "https://t.me/VnRevival")
-                        link("Email", "envelope", "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20macOS%20r3")
+                        link("Email", "envelope", "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20macOS%20r4")
                         link("GitHub", "chevron.left.forwardslash.chevron.right", "https://github.com/Master1C8")
                     }
                 }.padding(28).frame(maxWidth: .infinity, alignment: .leading)
@@ -211,6 +212,7 @@ private struct Sonic {
             other.activate(options: [.activateAllWindows])
             return
         }
+        sonic_defaults(Bundle.main.bundleURL.lastPathComponent, Locale.preferredLanguages.joined(separator: ","))
         let model = Installer()
         app.setActivationPolicy(.regular)
         app.delegate = model

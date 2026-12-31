@@ -12,7 +12,7 @@ use std::{
 struct View {
     copies: Vec<String>,
     selected: Option<usize>,
-    language: usize,
+    language: Option<usize>,
     action: String,
     remove: bool,
     launch: bool,
@@ -26,10 +26,46 @@ struct View {
 struct Model {
     copies: Vec<Copy>,
     selected: Option<usize>,
-    language: usize,
+    manual: Option<usize>,
+    name: String,
+    system: Vec<String>,
     bank: Option<Bank<'static>>,
 }
-static MODEL: LazyLock<Mutex<Model>> = LazyLock::new(Default::default);
+static MODEL: LazyLock<Mutex<Model>> = LazyLock::new(|| {
+    #[cfg(windows)]
+    let model = Model {
+        name: std::env::current_exe()
+            .ok()
+            .and_then(|p| p.file_name()?.to_str().map(str::to_owned))
+            .unwrap_or_default(),
+        system: language::windows_languages(),
+        ..Default::default()
+    };
+    #[cfg(not(windows))]
+    let model = Model::default();
+    Mutex::new(model)
+});
+
+/// Set the outer .app name and ordered OS preferences before the initial scan.
+/// # Safety
+/// Both arguments must be valid, NUL-terminated UTF-8 for this call.
+#[cfg(target_os = "macos")]
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn sonic_defaults(name: *const c_char, languages: *const c_char) {
+    if name.is_null() || languages.is_null() {
+        return;
+    }
+    // SAFETY: Swift provides two live C strings. Copy them before returning.
+    let (name, languages) = unsafe { (CStr::from_ptr(name), CStr::from_ptr(languages)) };
+    let mut model = MODEL.lock().unwrap();
+    model.name = name.to_str().unwrap_or_default().to_owned();
+    model.system = languages
+        .to_str()
+        .unwrap_or_default()
+        .split(',')
+        .map(String::from)
+        .collect();
+}
 static VIEW: LazyLock<Mutex<View>> = LazyLock::new(Default::default);
 static CANCEL: AtomicBool = AtomicBool::new(false);
 
@@ -78,7 +114,24 @@ impl Model {
             .and_then(|i| self.copies.get(i))
             .ok_or(Error::Invalid("Choose the registered Steam folder.".into()))
     }
+    fn choice(&self, active: Option<usize>) -> Result<Option<usize>> {
+        let codes: Vec<_> = index().languages.iter().map(|l| l.code.as_str()).collect();
+        let system: Vec<_> = self.system.iter().map(String::as_str).collect();
+        let installed = active
+            .map(|i| codes.get(i).copied().ok_or(Error::State))
+            .transpose()?;
+        let proposal = language::suggest(&codes, installed, &self.name, &system)?;
+        Ok(self.manual.or_else(|| proposal.map(|c| c.index)))
+    }
     fn refresh(&mut self, requested: Option<&Path>) -> Result<()> {
+        let previous = self.game().ok().cloned();
+        let result = self.discover(requested);
+        if previous.is_some() && previous.as_ref() != self.game().ok() {
+            self.manual = None;
+        }
+        result
+    }
+    fn discover(&mut self, requested: Option<&Path>) -> Result<()> {
         self.selected = None;
         self.copies = scan();
         if let Some(path) = requested {
@@ -99,7 +152,8 @@ impl Model {
         Ok(())
     }
 
-    fn evaluate(&mut self, sync: bool, v: &mut View) -> Result<()> {
+    fn evaluate(&self, v: &mut View) -> Result<()> {
+        v.language = self.choice(None)?;
         if self.selected.is_none() {
             v.message = if self.copies.is_empty() {
                 "Steam copy not found. Check the Steam library, then browse or rescan."
@@ -130,9 +184,7 @@ impl Model {
                     .ok_or(Error::State)?,
             );
         }
-        if sync && let Some(n) = active {
-            self.language = n;
-        }
+        v.language = self.choice(active)?;
         if old.is_some() {
             v.action = "Migrate".into();
         } else {
@@ -149,7 +201,7 @@ impl Model {
                 Status::Absent => "Install",
                 Status::Repair(_) => "Repair",
                 Status::Installed(info) if info.revision < REVISION => "Update",
-                Status::Installed(_) if active != Some(self.language) => "Change Language",
+                Status::Installed(_) if active != v.language => "Change Language",
                 Status::Installed(_) => {
                     v.launch = self.copies.len() == 1;
                     "Reinstall"
@@ -157,6 +209,11 @@ impl Model {
                 _ => return Err(Error::State),
             }
             .into();
+        }
+        if v.language.is_none() {
+            v.action.clear();
+            v.message = "Select a language to continue.".into();
+            return Ok(());
         }
         v.message = format!(
             "Steam {} · {}",
@@ -170,7 +227,7 @@ impl Model {
         }
         Ok(())
     }
-    fn snapshot(&mut self, sync: bool) -> View {
+    fn snapshot(&self) -> View {
         let mut v = View {
             copies: self
                 .copies
@@ -180,11 +237,10 @@ impl Model {
             selected: self.selected,
             ..Default::default()
         };
-        if let Err(e) = self.evaluate(sync, &mut v) {
+        if let Err(e) = self.evaluate(&mut v) {
             v.error = true;
             v.message = e.to_string();
         }
-        v.language = self.language;
         v
     }
 
@@ -203,7 +259,7 @@ impl Model {
         if let Some(s) = cmd.strip_prefix("locale:") {
             let n = s.parse::<usize>().map_err(|_| Error::State)?;
             ensure(n < index().languages.len(), "Select a language")?;
-            self.language = n;
+            self.manual = Some(n);
             return Ok(());
         }
         let game = self.game()?.clone();
@@ -211,7 +267,7 @@ impl Model {
             scan() == self.copies,
             "Steam libraries changed. Rescan before continuing.",
         )?;
-        let view = self.snapshot(false);
+        let view = self.snapshot();
         ensure(
             !view.error
                 && !cmd.is_empty()
@@ -221,15 +277,19 @@ impl Model {
             "Installation changed. Rescan the game.",
         )?;
         let app = game.installer()?;
-        let lang = &index().languages[self.language];
-        report(&format!("Steam {} · {} · {}", game.build, cmd, lang.code));
+        let lang = view
+            .language
+            .map(|n| index().languages[n].code.as_str())
+            .unwrap_or("unspecified");
+        report(&format!("Steam {} · {} · {}", game.build, cmd, lang));
         if CANCEL.load(Ordering::Acquire) {
             return Err(Error::Cancelled);
         }
         match cmd {
             "Launch" => {
+                let selected = view.language.ok_or(Error::State)?;
                 ensure(
-                    matches!(app.status()?,Status::Installed(i) if i.mode==code(self.language)),
+                    matches!(app.status()?,Status::Installed(i) if i.mode==code(selected)),
                     "Check installed language",
                 )?;
                 native::launch()?;
@@ -237,6 +297,7 @@ impl Model {
             "Uninstall" => app.uninstall(progress)?,
             "Recover" => app.recover(progress)?,
             _ => {
+                let selected = view.language.ok_or(Error::State)?;
                 if self.bank.is_none() {
                     report("Verifying all embedded resources");
                     self.bank = Some(Bank::load()?);
@@ -248,13 +309,14 @@ impl Model {
                     prior.migrate(&game, &app)?;
                 }
                 report("Reconstructing the Unity assembly from the verified original");
-                apply(&app, bank, self.language, progress)?;
+                apply(&app, bank, selected, progress)?;
                 ensure(
-                    matches!(app.status()?,Status::Installed(i) if i.mode==code(self.language)),
+                    matches!(app.status()?,Status::Installed(i) if i.mode==code(selected)),
                     "Post-install verification failed",
                 )?;
             }
         }
+        self.manual = None;
         if native::remember(&game.root).is_err() {
             report("Could not remember this Steam copy");
         }
@@ -265,9 +327,7 @@ impl Model {
 fn work(cmd: String) {
     let mut model = MODEL.lock().unwrap();
     let result = model.perform(&cmd);
-    let sync =
-        cmd == "scan" || cmd.starts_with("copy:") || cmd.starts_with("browse:") || cmd == "Recover";
-    let mut view = model.snapshot(sync);
+    let mut view = model.snapshot();
     let mut current = VIEW.lock().unwrap();
     view.log = std::mem::take(&mut current.log);
     if let Err(error) = result {
@@ -343,7 +403,7 @@ pub extern "C" fn sonic_text(field: i32, n: usize) -> *mut c_char {
         1 => v.copies.len().to_string(),
         2 => v.copies.get(n).cloned().unwrap_or_default(),
         3 => v.selected.map_or(-1, |i| i as i32).to_string(),
-        4 => v.language.to_string(),
+        4 => v.language.map_or(-1, |n| n as i32).to_string(),
         5 => index()
             .languages
             .get(n)
@@ -372,5 +432,34 @@ pub unsafe extern "C" fn sonic_free(ptr: *mut c_char) {
     if !ptr.is_null() {
         // SAFETY: native clients release only a result of sonic_text, once.
         drop(unsafe { CString::from_raw(ptr) });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn page_selection_and_manual_override() {
+        let mut model = Model {
+            system: vec!["en-US".into()],
+            ..Default::default()
+        };
+        assert_eq!(model.snapshot().language, None);
+        assert_eq!(model.snapshot().action, "");
+        model.system.push("ru-RU".into());
+        assert_eq!(model.choice(None).unwrap(), Some(1));
+        for (n, lang) in index().languages.iter().enumerate() {
+            for ext in ["exe", "app"] {
+                model.name = format!("Game [{}].{ext}", lang.code);
+                assert_eq!(model.snapshot().language, Some(n));
+                assert_eq!(model.choice(Some(2)).unwrap(), Some(2));
+                model.perform("locale:3").unwrap();
+                assert_eq!(model.choice(Some(2)).unwrap(), Some(3));
+                assert_eq!(model.snapshot().language, Some(3));
+                model.manual = None;
+            }
+        }
+        assert!(model.perform("locale:30").is_err());
     }
 }

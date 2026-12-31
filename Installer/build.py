@@ -13,10 +13,10 @@ from prepare import ROOT, WORK, prepare, check, digest
 
 HERE = ROOT / "Installer"
 ENGINE = ROOT.parent / "VNRevival-Installer"
-PIN = "24e49223eab5522067128465bc3db61cc5e06af4"
+PIN = "7a26086f11a08bf87a5d081d03a16045167e3771"
 WIN = "x86_64-pc-windows-gnu"
 TARGET = ROOT / ".build/sonic-rust"
-OUT = ROOT / "dist/native"
+OUT = ROOT / "dist/native/r4"
 ENV = dict(os.environ, MACOSX_DEPLOYMENT_TARGET="14.0", CARGO_TARGET_DIR=str(TARGET))
 
 
@@ -76,7 +76,7 @@ def macos(stage):
     assets.mkdir(parents=True)
     (contents/"MacOS").mkdir()
     info = plistlib.loads((ROOT/"App/Info.plist").read_bytes())
-    info.update(CFBundleDevelopmentRegion="en", CFBundleVersion="203",
+    info.update(CFBundleDevelopmentRegion="en", CFBundleVersion="204",
                 CFBundleIdentifier="fun.vnrevival.sonic.native")
     (contents/"Info.plist").write_bytes(plistlib.dumps(info))
     dest = contents/"MacOS"/info["CFBundleExecutable"]

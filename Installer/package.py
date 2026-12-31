@@ -1,4 +1,4 @@
-"""Build and verify one local archive. No release, site write or game execution."""
+"""Build and verify the multilingual base ZIP for the offline download builder. No release, site write or game execution."""
 import argparse
 import json
 import subprocess
@@ -52,12 +52,16 @@ def package(platform):
     check(verify_source() == commit, "Source changed during build")
     mac = platform == "macos"
     product = OUT/("Murder of Sonic — VN Revival.app" if mac else "VN Revival Sonic Installer.exe")
-    manifest = {"schemaVersion": 1, "platform": platform, "gameSlug": SLUG,
-                "repositoryUrl": URL, "version": "0.2.1", "installerRevision": "r3",
+    plan = json.loads((HERE/f"acceptance-{platform}.json").read_text())
+    index = json.loads((ROOT/".build/native"/platform/"index.json").read_text())
+    check(plan["locales"] == [row["code"] for row in index["languages"]], "Incorrect page inventory")
+    manifest = {"downloadLanguage": "basename-v1", "locales": plan["locales"],
+                "schemaVersion": 1, "platform": platform, "gameSlug": SLUG,
+                "repositoryUrl": URL, "version": "0.2.1", "installerRevision": "r4",
                 "sourceCommit": commit, "sourceTreeClean": True, "engineCommit": PIN}
     name = "vnrevival-release.json"
     expected = inventory(product)
-    archive = OUT/f"Sonic-{platform}-0.2.1-r3-{commit[:12]}.zip"
+    archive = OUT/f"Sonic-{platform}-0.2.1-r4-{commit[:12]}.vnr-base.zip"
     check(not archive.exists(), "Preserve the existing archive")
     with tempfile.TemporaryDirectory(dir=OUT) as stage:
         tmp = Path(stage)/archive.name

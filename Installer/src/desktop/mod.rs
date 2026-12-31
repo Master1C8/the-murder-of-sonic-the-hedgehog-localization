@@ -142,7 +142,13 @@ fn render(hwnd: HWND, reset: bool) {
                 );
             }
             SendDlgItemMessageW(hwnd, 111, CB_SETCURSEL, selection as usize, 0);
-            SendDlgItemMessageW(hwnd, 116, CB_SETCURSEL, get(4, 0).parse().unwrap_or(0), 0);
+            SendDlgItemMessageW(
+                hwnd,
+                116,
+                CB_SETCURSEL,
+                get(4, 0).parse::<i32>().unwrap_or(-1) as usize,
+                0,
+            );
             label(114, &get(2, selection as usize));
             label(
                 120,
@@ -213,7 +219,7 @@ fn draw(item: &DRAWITEMSTRUCT) {
             r.top = r.bottom * 78 / 100;
             DrawTextW(
                 dc,
-                w!("30 languages\nSteam · Game 1.01\nTranslation 0.2.1 · r3"),
+                w!("30 languages\nSteam · Game 1.01\nTranslation 0.2.1 · r4"),
                 -1,
                 &mut r,
                 DT_CENTER | DT_WORDBREAK,
@@ -332,7 +338,7 @@ unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wparam: usize, lparam: is
                             131 => "https://vnrevival.fun/discord",
                             132 => "https://t.me/VnRevival",
                             133 => {
-                                "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20Windows%20r3"
+                                "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20Windows%20r4"
                             }
                             _ => "https://github.com/Master1C8",
                         };

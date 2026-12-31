@@ -2,8 +2,8 @@
   "gameSlug": "the-murder-of-sonic-the-hedgehog",
   "platform": "macos",
   "version": "0.2.1",
-  "installerRevision": "r3",
-  "engineVersion": "0.1.0",
+  "installerRevision": "r4",
+  "engineVersion": "0.2.0",
   "mode": "single",
   "targets": [
     "steam-2324650-20535215"
