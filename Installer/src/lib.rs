@@ -19,7 +19,7 @@ use payload::*;
 const APP: u32 = 2324650;
 const PACKAGE: &str = "fun.vnrevival.murder-of-sonic.languages";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const REVISION: u32 = 5;
+const REVISION: u32 = if cfg!(windows) { 5 } else { 6 };
 #[cfg(windows)]
 const DATA: &str = "The Murder of Sonic The Hedgehog_Data";
 #[cfg(windows)]

@@ -19,8 +19,8 @@ TARGET = ROOT / ".build/sonic-rust"
 ENV = dict(os.environ, MACOSX_DEPLOYMENT_TARGET="14.0", CARGO_TARGET_DIR=str(TARGET))
 
 
-def output():
-    return ROOT / "dist/native/r5"
+def output(platform):
+    return ROOT / "dist/native" / ("r5" if platform == "windows" else "r6")
 
 
 def run(*args, cwd=HERE, capture=False):
@@ -76,9 +76,9 @@ def windows(stage):
 
 def macos_icons(dest):
     dest.mkdir()
-    for source in sorted((HERE/"icons").glob("*.svg")):
-        run("magick", "-background", "none", "-density", "192", source,
-            "-resize", "54x54", "PNG32:" + str(dest/(source.stem+".png")))
+    for name in ("discord", "telegram", "mail", "github"):
+        run("magick", "-background", "none", "-density", "192", HERE/"icons"/(name+".svg"),
+            "-resize", "54x54", "PNG32:" + str(dest/(name+".png")))
 
 
 def macos(stage):
@@ -89,7 +89,7 @@ def macos(stage):
     assets.mkdir(parents=True)
     (contents/"MacOS").mkdir()
     info = plistlib.loads((ROOT/"App/Info.plist").read_bytes())
-    info.update(CFBundleDevelopmentRegion="en", CFBundleVersion="205",
+    info.update(CFBundleDevelopmentRegion="en", CFBundleVersion="206",
                 CFBundleIdentifier="fun.vnrevival.sonic.native")
     (contents/"Info.plist").write_bytes(plistlib.dumps(info))
     dest = contents/"MacOS"/info["CFBundleExecutable"]
@@ -126,7 +126,7 @@ def main():
     for name, build in [("windows", windows), ("macos", macos)]:
         if args.platform not in ("all", name):
             continue
-        out = output()
+        out = output(name)
         out.mkdir(parents=True, exist_ok=True)
         prepare(name)
         with tempfile.TemporaryDirectory(dir=out) as tmp:

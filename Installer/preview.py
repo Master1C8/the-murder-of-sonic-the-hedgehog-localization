@@ -72,7 +72,7 @@ struct Proposal {
 }
 """
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--output", type=Path, default=output()/"preview/macos")
+parser.add_argument("--output", type=Path, default=output("macos")/"preview/macos")
 out = parser.parse_args().output.resolve()
 if ROOT not in out.parents:
     parser.error("Use a new preview directory in the game checkout")

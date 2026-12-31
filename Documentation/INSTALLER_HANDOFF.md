@@ -1,6 +1,17 @@
 # Installer checkpoint
 
-## macOS compact footer · revision r5
+## macOS picker and footer cleanup · revision r6
+
+- Removed the Steam and globe glyphs from the macOS pickers. The Website
+  link has a text label. The bundle contains the four remaining contact
+  glyphs. The Windows installer remains at r5.
+- macOS bundle build 206. The inert SwiftUI render is
+  dist/native/r6/preview/macos/ready.webp, with SHA-256
+  17ce976a97a675be9d65a17811d8dfcb8bcbac0f72642d2cef2d030cd7e23795.
+  See its adjacent receipt for the original. Steam installation and launch
+  on the exact r6 package are pending acceptance.
+
+## macOS compact footer · revision r5 (historical)
 
 - Ported the approved Windows layout to SwiftUI and retained the previously
   approved macOS application icon. Both platforms carry installer r5, with

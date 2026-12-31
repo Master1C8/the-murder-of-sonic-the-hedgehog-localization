@@ -176,9 +176,12 @@ private struct Content: View {
             .buttonStyle(CompactStyle()).help(label)
     }
 
-    private func contact(_ label: String, _ glyph: String, _ url: String, _ help: String) -> some View {
+    private func contact(_ label: String, _ glyph: String?, _ url: String, _ help: String) -> some View {
         Link(destination: URL(string: url)!) {
-            HStack(spacing: 7) { icon(glyph); Text(label) }.font(.system(size: 13, weight: .medium))
+            HStack(spacing: 7) {
+                if let glyph { icon(glyph) }
+                Text(label)
+            }.font(.system(size: 13, weight: .medium))
         }
         .buttonStyle(CompactStyle()).help(help)
     }
@@ -213,13 +216,14 @@ private struct Content: View {
                 Text("Steam · Game 1.01").foregroundStyle(shade(0xeadcc8))
             }
             place(0, 447, 242, 22) {
-                Text("Translation 0.2.1 · r5").foregroundStyle(shade(0xcbbba4))
+                Text("Translation 0.2.1 · r6").foregroundStyle(shade(0xcbbba4))
             }
         }.font(.system(size: 13))
     }
 
-    private func picker(_ label: String, icon name: String, width: CGFloat, values: [String],
-                        selection: Binding<Int>, placeholder: String, help: String) -> some View {
+    private func picker(_ label: String, width: CGFloat, values: [String],
+                        selection: Binding<Int>, placeholder: String, help: String,
+                        truncation: Text.TruncationMode = .tail) -> some View {
         let index = selection.wrappedValue
         let value = values.indices.contains(index) ? values[index] : placeholder
         return Menu {
@@ -229,12 +233,11 @@ private struct Content: View {
             }.pickerStyle(.inline)
         } label: {
             HStack(spacing: 10) {
-                icon(name)
-                Text(value).lineLimit(1).truncationMode(name == "steam" ? .middle : .tail)
+                Text(value).lineLimit(1).truncationMode(truncation)
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
             }
-            .font(.system(size: name == "steam" ? 13 : 15))
+            .font(.system(size: 14))
             .padding(.horizontal, 13).frame(width: width - 2, height: 41)
             .contentShape(Rectangle())
         }
@@ -253,10 +256,11 @@ private struct Content: View {
                     .buttonStyle(CompactStyle())
             }.disabled(model.busy)
             place(282, 152, 395, 43) {
-                picker("Steam folder", icon: "steam", width: 395, values: model.copies,
+                picker("Steam folder", width: 395, values: model.copies,
                        selection: Binding(get: { model.selected }, set: { model.send("copy:\($0)") }),
                        placeholder: "Select Steam folder",
-                       help: model.copies.indices.contains(model.selected) ? model.copies[model.selected] : "Select Steam folder")
+                       help: model.copies.indices.contains(model.selected) ? model.copies[model.selected] : "Select Steam folder",
+                       truncation: .middle)
             }.disabled(model.busy)
             place(688, 152, 98, 43) {
                 Button("Browse…") { model.browse() }.font(.system(size: 14))
@@ -267,7 +271,7 @@ private struct Content: View {
                 Text("\(model.languages.count) languages").font(.system(size: 13)).foregroundStyle(muted)
             }
             place(282, 245, 504, 43) {
-                picker("Language", icon: "globe", width: 504, values: model.languages,
+                picker("Language", width: 504, values: model.languages,
                        selection: Binding(get: { model.language }, set: { model.send("locale:\($0)") }),
                        placeholder: "Select a language", help: "Choose the language to use in the game")
             }.disabled(model.busy || model.action == "Recover")
@@ -375,11 +379,11 @@ private struct Content: View {
                 link("Installation Help", "questionmark.circle", page + "#translation-guide-title")
             }
             place(282, 439, 504, 1) { Rectangle().fill(shade(0xe4dacc)) }
-            place(272, 455, 96, 42) { contact("Website", "globe", "https://vnrevival.fun", "Visit vnrevival.fun") }
+            place(272, 455, 96, 42) { contact("Website", nil, "https://vnrevival.fun", "Visit vnrevival.fun") }
             place(385, 455, 92, 42) { contact("Discord", "discord", "https://vnrevival.fun/discord", "Join VN Revival on Discord") }
             place(495, 455, 105, 42) { contact("Telegram", "telegram", "https://t.me/VnRevival", "Open VN Revival on Telegram") }
             place(615, 455, 78, 42) {
-                contact("Email", "mail", "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20macOS%20r5",
+                contact("Email", "mail", "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20macOS%20r6",
                         "Email master1c8@proton.me")
             }
             place(704, 455, 92, 42) { contact("GitHub", "github", "https://github.com/Master1C8", "Open Master1C8 on GitHub") }
