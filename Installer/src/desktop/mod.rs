@@ -1,3 +1,15 @@
+mod paint;
+mod window;
+use crate::layout::State;
+use std::cell::Cell;
+thread_local! {
+    static SCALE:Cell<f64>=const {Cell::new(1.)};
+    static HOT:Cell<HWND>=const {Cell::new(null_mut())};
+}
+fn px(v: i32) -> i32 {
+    (SCALE.get() * f64::from(v)).round() as i32
+}
+
 mod updates;
 use sonic_installer::{sonic_command, sonic_free, sonic_text};
 use std::{
@@ -102,32 +114,42 @@ fn save(hwnd: HWND) {
 fn render(hwnd: HWND, reset: bool) {
     let busy = yes(0);
     let log = DETAILS.load(Ordering::Relaxed);
+    window::arrange(
+        hwnd,
+        State {
+            busy,
+            details: log,
+            remove: yes(7),
+            launch: yes(8),
+            update: UPDATE.load(Ordering::Relaxed),
+        },
+    );
     let action = get(6, 0);
     // SAFETY: all control IDs belong to resource 103. Window messages copy strings synchronously.
     unsafe {
-        let show = |id, on: bool| {
-            ShowWindow(GetDlgItem(hwnd, id), if on { SW_SHOW } else { SW_HIDE });
-        };
         let label = |id, s: &str| {
             SetDlgItemTextW(hwnd, id, wide(s).as_ptr());
+            InvalidateRect(GetDlgItem(hwnd, id), null(), 0);
         };
-        for id in [111, 112, 113, 114, 116, 117, 152, 153] {
-            show(id, !log);
-            EnableWindow(GetDlgItem(hwnd, id), (!busy).into());
-        }
-        show(118, !log && !busy && yes(7));
-        show(121, !log && !busy && yes(8));
-        show(119, busy);
-        show(120, !busy && !log);
-        show(124, UPDATE.load(Ordering::Relaxed));
-        for id in [140, 141, 142] {
-            show(id, log);
+        for id in [111, 112, 113, 116] {
+            EnableWindow(
+                GetDlgItem(hwnd, id),
+                (!busy && (id != 116 || action != "Recover")).into(),
+            );
         }
         if log {
             label(140, &get(11, 0));
         }
         label(122, if log { "Hide Details" } else { "Show Details" });
         label(117, &get(10, 0));
+        label(
+            141,
+            if yes(9) {
+                "Copy Error Details"
+            } else {
+                "Copy Log"
+            },
+        );
         if reset && !busy {
             let count: usize = get(1, 0).parse().unwrap_or(0);
             let selection: i32 = get(3, 0).parse().unwrap_or(-1);
@@ -149,7 +171,7 @@ fn render(hwnd: HWND, reset: bool) {
                 get(4, 0).parse::<i32>().unwrap_or(-1) as usize,
                 0,
             );
-            label(114, &get(2, selection as usize));
+
             label(
                 120,
                 if yes(8) {
@@ -164,82 +186,7 @@ fn render(hwnd: HWND, reset: bool) {
             InvalidateRect(GetDlgItem(hwnd, 120), null(), 1);
         }
     }
-}
-
-fn draw(item: &DRAWITEMSTRUCT) {
-    // SAFETY: DRAWITEM provides a live context and bounds only during this callback.
-    unsafe {
-        let dc = item.hDC;
-        let mut r = item.rcItem;
-        let sidebar = item.CtlID == 150;
-        let fill = if sidebar {
-            0x1b2230
-        } else if item.itemState & 4 != 0 {
-            0xd7dce0
-        } else {
-            0x4db2da
-        };
-        let brush = CreateSolidBrush(fill);
-        FillRect(dc, &r, brush);
-        DeleteObject(brush);
-        SetBkMode(dc, 1);
-        if sidebar {
-            let size = r.right * 2 / 3;
-            let icon = LoadImageW(
-                GetModuleHandleW(null()),
-                101usize as *const u16,
-                IMAGE_ICON,
-                size,
-                size,
-                LR_SHARED,
-            );
-            DrawIconEx(
-                dc,
-                (r.right - size) / 2,
-                r.bottom / 12,
-                icon,
-                size,
-                size,
-                0,
-                null_mut(),
-                DI_NORMAL,
-            );
-            SetTextColor(dc, 0x4db2da);
-            r.top = r.bottom * 42 / 100;
-            DrawTextW(dc, w!("V N   R E V I V A L"), -1, &mut r, DT_CENTER);
-            SetTextColor(dc, 0xe5f4f9);
-            r.top = r.bottom * 52 / 100;
-            DrawTextW(
-                dc,
-                w!("THE MURDER OF SONIC\nTHE HEDGEHOG"),
-                -1,
-                &mut r,
-                DT_CENTER | DT_WORDBREAK,
-            );
-            r.top = r.bottom * 78 / 100;
-            DrawTextW(
-                dc,
-                w!("30 languages\nSteam · Game 1.01\nTranslation 0.2.1 · r4"),
-                -1,
-                &mut r,
-                DT_CENTER | DT_WORDBREAK,
-            );
-        } else {
-            let mut label = [0u16; 100];
-            GetWindowTextW(item.hwndItem, label.as_mut_ptr(), 100);
-            SetTextColor(dc, 0x1b2230);
-            DrawTextW(
-                dc,
-                label.as_ptr(),
-                -1,
-                &mut r,
-                DT_CENTER | DT_VCENTER | DT_SINGLELINE,
-            );
-            if item.itemState & 16 != 0 {
-                DrawFocusRect(dc, &r);
-            }
-        }
-    }
+    window::restore_focus(hwnd);
 }
 
 unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wparam: usize, lparam: isize) -> isize {
@@ -251,23 +198,7 @@ unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wparam: usize, lparam: is
             WM_INITDIALOG => {
                 let icon = LoadIconW(GetModuleHandleW(null()), 101usize as *const u16);
                 SendMessageW(hwnd, WM_SETICON, 1, icon as isize);
-                let font = CreateFontW(
-                    -(16 * windows_sys::Win32::UI::HiDpi::GetDpiForWindow(hwnd) as i32 / 72),
-                    0,
-                    0,
-                    0,
-                    700,
-                    0,
-                    0,
-                    0,
-                    1,
-                    0,
-                    0,
-                    5,
-                    0,
-                    w!("Segoe UI"),
-                );
-                SendDlgItemMessageW(hwnd, 151, WM_SETFONT, font as usize, 1);
+                window::init(hwnd);
                 for n in 0..30 {
                     SendDlgItemMessageW(
                         hwnd,
@@ -282,23 +213,27 @@ unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wparam: usize, lparam: is
                 SetTimer(hwnd, 1, 125, None);
                 SetTimer(hwnd, 2, 500, None);
             }
-            WM_DRAWITEM => draw(&*(lparam as *const DRAWITEMSTRUCT)),
-            WM_CTLCOLORDLG | WM_CTLCOLORSTATIC => {
-                SetTextColor(
-                    wparam as HDC,
-                    if msg == WM_CTLCOLORSTATIC && GetDlgCtrlID(lparam as HWND) == 117 && yes(9) {
-                        0x3036a6
-                    } else {
-                        0x1b2230
-                    },
+            WM_DPICHANGED if lparam != 0 => {
+                window::resize(
+                    hwnd,
+                    (wparam & 65535) as u32,
+                    Some(*(lparam as *const RECT)),
                 );
-                SetBkColor(wparam as HDC, 0xe5f4f9);
-                SetDCBrushColor(wparam as HDC, 0xe5f4f9);
+            }
+            WM_NCDESTROY => {
+                window::cleanup();
+                return 0;
+            }
+            WM_DRAWITEM if lparam != 0 => paint::draw(&*(lparam as *const DRAWITEMSTRUCT)),
+            WM_CTLCOLORDLG | WM_CTLCOLORSTATIC => {
+                SetTextColor(wparam as HDC, paint::rgb(0x30221b));
+                SetBkColor(wparam as HDC, paint::rgb(paint::PAPER));
+                SetDCBrushColor(wparam as HDC, paint::rgb(paint::PAPER));
                 return GetStockObject(DC_BRUSH) as isize;
             }
             WM_TIMER if wparam == 2 => {
                 if UPDATE.load(Ordering::Relaxed) {
-                    ShowWindow(GetDlgItem(hwnd, 124), SW_SHOW);
+                    render(hwnd, false);
                     KillTimer(hwnd, 2);
                 }
             }
@@ -338,7 +273,7 @@ unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wparam: usize, lparam: is
                             131 => "https://vnrevival.fun/discord",
                             132 => "https://t.me/VnRevival",
                             133 => {
-                                "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20Windows%20r4"
+                                "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20Windows%20r5"
                             }
                             _ => "https://github.com/Master1C8",
                         };
@@ -346,6 +281,18 @@ unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wparam: usize, lparam: is
                         return 1;
                     }
                     119 => send("cancel"),
+                    // Owner-drawn buttons may send the dialog's fallback IDOK
+                    // on Enter. Only activate the focused button. An open
+                    // picker or the log must never trigger installation.
+                    IDOK => {
+                        let focused = windows_sys::Win32::UI::Input::KeyboardAndMouse::GetFocus();
+                        if GetParent(focused) == hwnd
+                            && matches!(GetDlgCtrlID(focused),112|113|118..=124|130..=134|141|142)
+                        {
+                            SendMessageW(focused, BM_CLICK, 0, 0);
+                        }
+                        return 1;
+                    }
                     _ if yes(0) => return 1,
                     111 | 116 if wparam >> 16 == CBN_SELCHANGE as usize => {
                         let n = SendDlgItemMessageW(hwnd, id, CB_GETCURSEL, 0, 0);
@@ -383,11 +330,7 @@ unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wparam: usize, lparam: is
                         send("cancel");
                     }
                 } else {
-                    let font = SendDlgItemMessageW(hwnd, 151, WM_GETFONT, 0, 0);
                     EndDialog(hwnd, 1);
-                    if font != 0 {
-                        DeleteObject(font as HGDIOBJ);
-                    }
                 }
             }
             _ => return 0,
@@ -407,7 +350,7 @@ pub fn run() {
         if GetLastError() == ERROR_ALREADY_EXISTS {
             let old = FindWindowW(
                 null(),
-                w!("VN Revival Languages for The Murder of Sonic the Hedgehog"),
+                w!("VN Revival  ·  The Murder of Sonic the Hedgehog"),
             );
             if !old.is_null() {
                 ShowWindow(old, SW_RESTORE);

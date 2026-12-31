@@ -16,8 +16,11 @@ ENGINE = ROOT.parent / "VNRevival-Installer"
 PIN = "7a26086f11a08bf87a5d081d03a16045167e3771"
 WIN = "x86_64-pc-windows-gnu"
 TARGET = ROOT / ".build/sonic-rust"
-OUT = ROOT / "dist/native/r4"
 ENV = dict(os.environ, MACOSX_DEPLOYMENT_TARGET="14.0", CARGO_TARGET_DIR=str(TARGET))
+
+
+def output(platform):
+    return ROOT / "dist/native" / ("r5" if platform == "windows" else "r4")
 
 
 def run(*args, cwd=HERE, capture=False):
@@ -40,6 +43,9 @@ def windows(stage):
         tmp = Path(tmp)
         run("sips", "-s", "format", "png", ROOT/"App/App.icns", "--out", tmp/"Game.png")
         run("magick", tmp/"Game.png", "-define", "icon:auto-resize=256,128,64,48,32,16", tmp/"Game.ico")
+        for name in ("globe", "discord", "telegram", "mail", "github", "steam"):
+            run("magick", "-background", "none", "-density", "192", HERE/"icons"/(name+".svg"),
+                "-define", "icon:auto-resize=96,72,64,56,48,40,36,32,28,24,20,18,17,16", tmp/(name+".ico"))
         shutil.copyfile(HERE/"Windows.rc", tmp/"Installer.rc")
         manifest = (ROOT/"Windows/Installer.manifest").read_text().replace(
             "</assembly>", """<application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings>
@@ -109,18 +115,19 @@ def main():
     args = ap.parse_args()
     check(run("git", "rev-parse", "HEAD", cwd=ENGINE, capture=True).strip() == PIN and
           not run("git", "status", "--porcelain", cwd=ENGINE, capture=True), "Expected a clean pinned engine")
-    OUT.mkdir(parents=True, exist_ok=True)
     for name, build in [("windows", windows), ("macos", macos)]:
         if args.platform not in ("all", name):
             continue
+        out = output(name)
+        out.mkdir(parents=True, exist_ok=True)
         prepare(name)
-        with tempfile.TemporaryDirectory(dir=OUT) as tmp:
+        with tempfile.TemporaryDirectory(dir=out) as tmp:
             stage = Path(tmp)
             product = build(stage)
             size = product.stat().st_size if product.is_file() else sum(
                 p.stat().st_size for p in product.rglob("*") if p.is_file())
             check(size < 100_000_000, "Review installer size")
-            dest = OUT/product.name
+            dest = out/product.name
             if dest.exists() and dest.is_dir():
                 check(not dest.is_symlink() and plistlib.loads((dest/"Contents/Info.plist").read_bytes())
                       ["CFBundleIdentifier"] == "fun.vnrevival.sonic.native", "Unrecognized bundle")

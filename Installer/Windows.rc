@@ -1,36 +1,50 @@
 #include <windows.h>
+#pragma code_page(65001)
 101 ICON "Game.ico"
+201 ICON "globe.ico"
+202 ICON "discord.ico"
+203 ICON "telegram.ico"
+204 ICON "mail.ico"
+205 ICON "github.ico"
+206 ICON "steam.ico"
 102 RCDATA "Languages.vnr"
 1 RT_MANIFEST "Installer.manifest"
-103 DIALOGEX 0,0,449,296
+
+// The template defines accessibility names, roles and tab order. WM_INITDIALOG
+// places the controls in logical pixels before showing the dialog.
+#define TEXT_ITEM(name,id) CONTROL name,id,"Static",SS_OWNERDRAW,0,0,1,1
+#define ACTION(name,id) CONTROL name,id,"Button",BS_OWNERDRAW | WS_TABSTOP,0,0,1,1
+#define PICKER(id) COMBOBOX id,0,0,100,180,CBS_DROPDOWNLIST | CBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_TABSTOP
+103 DIALOGEX 0,0,469,275
 STYLE DS_SETFONT | DS_CENTER | DS_MODALFRAME | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
-CAPTION "VN Revival Languages for The Murder of Sonic the Hedgehog"
+CAPTION "VN Revival  ·  The Murder of Sonic the Hedgehog"
 FONT 9,"Segoe UI"
 BEGIN
-    CONTROL "",150,"Static",SS_OWNERDRAW | WS_VISIBLE,0,0,139,296
-    LTEXT "Choose a language",151,155,14,282,24
-    LTEXT "Select the language you want to use in the game.",-1,156,42,280,16
-    LTEXT "Steam &folder",152,156,63,100,11
-    COMBOBOX 111,156,76,168,116,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    PUSHBUTTON "&Browse...",112,329,74,50,19
-    PUSHBUTTON "&Rescan",113,382,74,50,19
-    LTEXT "",114,156,98,276,14,SS_PATHELLIPSIS | SS_NOPREFIX
-    LTEXT "&Language",153,156,117,100,11
-    COMBOBOX 116,156,130,276,150,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT "",117,156,155,275,33,SS_NOPREFIX
-    PUSHBUTTON "&Uninstall",118,156,192,65,24
-    PUSHBUTTON "Reinstall",121,225,192,74,24
-    PUSHBUTTON "Cancel",119,307,192,125,24
-    CONTROL "Install",120,"Button",BS_OWNERDRAW | WS_TABSTOP,307,192,125,24
-    PUSHBUTTON "Show Details",122,156,225,74,18
-    PUSHBUTTON "Installation Help",123,343,225,89,18
-    PUSHBUTTON "Download Update",124,236,225,102,18
-    PUSHBUTTON "Website",130,156,258,50,19
-    PUSHBUTTON "Discord",131,211,258,50,19
-    PUSHBUTTON "Telegram",132,266,258,56,19
-    PUSHBUTTON "Email",133,327,258,49,19
-    PUSHBUTTON "GitHub",134,381,258,51,19
-    EDITTEXT 140,156,63,276,122,ES_READONLY | ES_MULTILINE | WS_VSCROLL | ES_AUTOVSCROLL
-    PUSHBUTTON "Copy Log",141,156,192,65,24
-    PUSHBUTTON "Save Log...",142,225,192,74,24
+    TEXT_ITEM("VN Revival · The Murder of Sonic the Hedgehog",150)
+    TEXT_ITEM("Choose a language",151)
+    TEXT_ITEM("Select the language you want to use in the game.",154)
+    TEXT_ITEM("Steam &folder",152)
+    PICKER(111)
+    ACTION("&Browse…",112)
+    ACTION("&Rescan",113)
+    TEXT_ITEM("&Language",153)
+    PICKER(116)
+    TEXT_ITEM("30 languages",155)
+    TEXT_ITEM("",117)
+    ACTION("Install",120)
+    ACTION("&Uninstall",118)
+    ACTION("Reinstall",121)
+    ACTION("Cancel",119)
+    EDITTEXT 140,0,0,1,1,ES_READONLY | ES_MULTILINE | WS_VSCROLL | ES_AUTOVSCROLL | WS_TABSTOP
+    ACTION("Copy Log",141)
+    ACTION("Save Log…",142)
+    ACTION("Show Details",122)
+    ACTION("Download Update",124)
+    ACTION("Installation Help",123)
+    TEXT_ITEM("",156)
+    ACTION("Website",130)
+    ACTION("Discord",131)
+    ACTION("Telegram",132)
+    ACTION("Email",133)
+    ACTION("GitHub",134)
 END

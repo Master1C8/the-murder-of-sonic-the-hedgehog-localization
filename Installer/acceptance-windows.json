@@ -2,7 +2,7 @@
   "gameSlug": "the-murder-of-sonic-the-hedgehog",
   "platform": "windows",
   "version": "0.2.1",
-  "installerRevision": "r4",
+  "installerRevision": "r5",
   "engineVersion": "0.2.0",
   "mode": "single",
   "targets": [

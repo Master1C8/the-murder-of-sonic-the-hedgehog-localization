@@ -1,6 +1,28 @@
 # Installer checkpoint
 
-## Download language · revision r4
+## Windows compact footer · revision r5
+
+- Windows alone advances to r5. Keep macOS at r4, translation 0.2.1,
+  engine 0.2.0 and the existing download-language order.
+- The owner approved the compact footer design from
+  dist/native/r4/preview/windows/compact-footer/Sonic-Windows-concept.webp.
+  The reference uses example data and simulated controls. Its 1280 × 856
+  WebP (quality 80, no crop) has SHA-256
+  25608bdeb4ad176d1f3707fce786fad52b865567ce60be44e95740e641902c78.
+  The 1644 × 1100 PNG source has SHA-256
+  f84c3c37a2b450bd7bc32038d4438ae03cede180f2404ade3355575658a6bcd7.
+  The six SVGs under Installer/icons match the reference inputs.
+- Native Win32 now draws the two panels, fields, state-dependent primary
+  action and five contact links. The system supplies the title bar.
+  The layout tests cover 32 state combinations at seven scales (100–300%)
+  across three work areas, including Reinstall without Uninstall.
+- Windows 11 ARM in Parallels reported stopping. Native visual comparison,
+  mouse and keyboard checks, real Steam installation and game acceptance
+  remain pending. Use the exact r5 page ZIPs and matching plans from
+  dist/native/r5/pages-windows. Keep the website and published files unchanged
+  until the separate release workflow.
+
+## Download language · revision r4 (historical)
 
 - Translation 0.2.1, engine 0.2.0 at 7a26086f11a08bf87a5d081d03a16045167e3771.
   The basename-v1 contract uses the actual outer .app or Windows EXE name.
