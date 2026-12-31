@@ -1,5 +1,51 @@
 # Installer checkpoint
 
+## Native engine migration · 2026-12-31
+
+- Canonical game source started at d9213cfbc4b650f73be80e46c54a340f26fd941a.
+  Engine 0.1.0 is pinned to 24e49223eab5522067128465bc3db61cc5e06af4.
+  Build unmodified 0.2.1 translation data with the new r3 installer label
+  for each platform. The two historical platform archives remain unchanged.
+- Anton selected single mode for this pilot. The previous all-language layout
+  was viable but installed all locale pairs and fonts. The new manifest selects
+  one pair, one font, the font license, runtime DLL, verified assembly delta
+  output and active-locale.txt. Both distributions contain all 30 languages.
+  English remains the source. No translation, glossary, texture or font edits.
+- Steam 2324650, base build 20535215. All automatic and manual paths must
+  match a registered ACF. Retain Steam launch only for an unambiguous copy.
+  Windows uses the game EXE as the transaction lock. macOS also checks app.info.
+  Each platform requires its own pristine assembly hash or verified prior state.
+- Legacy unified receipt locations are .vn-revival under the game on macOS
+  and the per-path LocalAppData/VNR/2324650 hash on Windows. Adopt only an
+  exact 74-file generation with the verified original backup. Retire its known
+  metadata after adoption. Block interrupted old transactions and development
+  patches. New transactions use the per-copy .vnrevival store.
+- The owner approved the macOS window and original app icon from the inert
+  SwiftUI proposal. View source SHA-256
+  681ba9f1b4e9414174dfbe4c790b0ecb0f1aa5952ea1507bf1f5148e51216415,
+  icon 285d1b9f42a65d2c77d919d10c04794c3a6ca72439ed7dd2b08f4f2861d060b8.
+  Preview PNG 5c5e66f344a0edc26cc61194b57a0867c60a1f5c32ad9ef8ee9efbe453bb59a3,
+  1520×1020 rendered with example data. WebP 1280×859, quality 80, no crop,
+  73db9abe5c7d23637589599f385408bf579f9be2063b1b10dddbad70d1c66bcb.
+  The Windows window uses the historical Win32 palette and original icon.
+  Its render and owner approval are pending.
+- See Installer/README.md for builds and checks. The ARM Mac test switched
+  through 30 locales in each restored bank on disposable file trees. The test
+  substitutes original and patched assembly bytes, the process guard and the
+  OS layout. A separate macOS xdelta test used synthetic inputs. Receipt
+  inventory and shared adoption were tested separately. There is no claim
+  that the real platform deltas, legacy migration or game startup passed.
+- The background check uses the game's translation page and platform link.
+  The current page exposes the shared version. It omits a reliable numeric
+  platform revision. Same-version update notifications remain pending a site
+  contract. Offline failure is silent. No site or upload changes were made.
+- The acceptance plans cover both platforms. Game and installer launches are
+  outside development authority. No local Steam installation was available and
+  the Parallels VM was stopping. Runtime acceptance, visual checks, release
+  packaging for Windows, publication and final archival remain pending.
+
+## Historical unified installer
+
 - Project: `/Users/antonkrutov/Desktop/The Murder of Sonic the Hedgehog Localization` on canonical `main`.
 - Target: Steam App ID `2324650`; payload baseline build `20535215`, game `1.01`, Unity `2021.3.9f1`. Later Steam Build IDs are accepted when every touched game file remains hash-compatible with this baseline or with the verified prior VN Revival receipt.
 - Coverage: all 30 canonical non-English VN Revival locales are editorially accepted and packaged with their prepared fonts. Each locale contains 3,547/3,547 translated text units with no missing runtime IDs.

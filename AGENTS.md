@@ -23,12 +23,13 @@ editorial checks below still apply; this routing changes no acceptance gate.
   that manifest and App ID `2324650`.
 - Never use the French fan translation as source text for any locale or ship
   any of its files. It is technical research only.
-- One build installs all 30 non-English VN Revival locales. For this game,
-  choose the initially active locale in the installer, install the complete
-  30-language payload, and persist its stable siteLocale/runtimeCode for the
-  shared runtime patch. Do not require a new in-game language menu unless a
-  later game build supplies a mature native localization mechanism that is
-  explicitly adopted for this project.
+- The owner's single-language decision applies to the new Installer/ path.
+  Package all 30 non-English locales and install only the chosen locale, its
+  font and required shared files. Persist the exact runtime code. Follow
+  vn-game-installer and retain the verified engine pin. Regression: switch
+  es to es-419 and verify only the latter story, runtime and marker remain.
+  The archived Swift and PowerShell builders retain the previous complete
+  installation layout for recovery and migration testing.
 - Do not mark a language `ready` until its complete package is reviewed. Do not
   mark `payloadReady` true until all 30 languages, every payload file, and every
   SHA-256 are final.
