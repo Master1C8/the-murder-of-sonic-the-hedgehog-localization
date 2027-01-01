@@ -1,6 +1,20 @@
 # Installer checkpoint
 
-## Contact message · Windows r6 and macOS r7
+## macOS file permissions · revision r8
+
+- macOS bundle build 208 pins engine 0.2.1 at
+  fd35d78ee14824ced7a566a4b5dd8455c564345e. The published translation number
+  stays 0.2.1. Existing Windows r6 archives keep their original provenance.
+- Record the actual Unix mode of Assembly-CSharp.dll before applying the
+  patch. The pinned clean Steam build 20535215 on KINGSTONMAC has mode
+  0755. After removal, compare content hashes and permission modes for the
+  original tree and verify its full path inventory.
+- The engine persists the original mode per destination and the before
+  and after modes in each journal. A pre-0.2.1 receipt may not know the
+  original permission bits. When no original mode is available the engine
+  preserves the mode of a present file.
+
+## Contact message · Windows r6 and macOS r7 (historical)
 
 - Added an English invitation to request help with the mod or suggest another
   game for translation above the contact row on both platforms. The macOS

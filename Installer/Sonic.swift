@@ -216,7 +216,7 @@ private struct Content: View {
                 Text("Steam · Game 1.01").foregroundStyle(shade(0xeadcc8))
             }
             place(0, 447, 242, 22) {
-                Text("Translation 0.2.1 · r7").foregroundStyle(shade(0xcbbba4))
+                Text("Translation 0.2.1 · r8").foregroundStyle(shade(0xcbbba4))
             }
         }.font(.system(size: 13))
     }
@@ -387,7 +387,7 @@ private struct Content: View {
             place(385, 467, 92, 37) { contact("Discord", "discord", "https://vnrevival.fun/discord", "Join VN Revival on Discord") }
             place(495, 467, 105, 37) { contact("Telegram", "telegram", "https://t.me/VnRevival", "Open VN Revival on Telegram") }
             place(615, 467, 78, 37) {
-                contact("Email", "mail", "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20macOS%20r7",
+                contact("Email", "mail", "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20macOS%20r8",
                         "Email master1c8@proton.me")
             }
             place(704, 467, 92, 37) { contact("GitHub", "github", "https://github.com/Master1C8", "Open Master1C8 on GitHub") }

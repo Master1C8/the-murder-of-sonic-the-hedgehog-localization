@@ -3,7 +3,7 @@
   "platform": "windows",
   "version": "0.2.1",
   "installerRevision": "r6",
-  "engineVersion": "0.2.0",
+  "engineVersion": "0.2.1",
   "mode": "single",
   "targets": [
     "steam-2324650-20535215"
