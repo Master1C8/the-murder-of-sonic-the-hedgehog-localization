@@ -20,7 +20,7 @@ ENV = dict(os.environ, MACOSX_DEPLOYMENT_TARGET="14.0", CARGO_TARGET_DIR=str(TAR
 
 
 def output(platform):
-    return ROOT / "dist/native" / ("r5" if platform == "windows" else "r6")
+    return ROOT / "dist/native" / ("r6" if platform == "windows" else "r7")
 
 
 def run(*args, cwd=HERE, capture=False):
@@ -89,7 +89,7 @@ def macos(stage):
     assets.mkdir(parents=True)
     (contents/"MacOS").mkdir()
     info = plistlib.loads((ROOT/"App/Info.plist").read_bytes())
-    info.update(CFBundleDevelopmentRegion="en", CFBundleVersion="206",
+    info.update(CFBundleDevelopmentRegion="en", CFBundleVersion="207",
                 CFBundleIdentifier="fun.vnrevival.sonic.native")
     (contents/"Info.plist").write_bytes(plistlib.dumps(info))
     dest = contents/"MacOS"/info["CFBundleExecutable"]

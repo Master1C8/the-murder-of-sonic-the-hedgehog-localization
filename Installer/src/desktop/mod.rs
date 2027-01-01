@@ -273,7 +273,7 @@ unsafe extern "system" fn dialog(hwnd: HWND, msg: u32, wparam: usize, lparam: is
                             131 => "https://vnrevival.fun/discord",
                             132 => "https://t.me/VnRevival",
                             133 => {
-                                "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20Windows%20r5"
+                                "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20Windows%20r6"
                             }
                             _ => "https://github.com/Master1C8",
                         };

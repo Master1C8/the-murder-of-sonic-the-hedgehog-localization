@@ -216,7 +216,7 @@ private struct Content: View {
                 Text("Steam · Game 1.01").foregroundStyle(shade(0xeadcc8))
             }
             place(0, 447, 242, 22) {
-                Text("Translation 0.2.1 · r6").foregroundStyle(shade(0xcbbba4))
+                Text("Translation 0.2.1 · r7").foregroundStyle(shade(0xcbbba4))
             }
         }.font(.system(size: 13))
     }
@@ -378,15 +378,19 @@ private struct Content: View {
             place(622, 377, 171, 38) {
                 link("Installation Help", "questionmark.circle", page + "#translation-guide-title")
             }
-            place(282, 439, 504, 1) { Rectangle().fill(shade(0xe4dacc)) }
-            place(272, 455, 96, 42) { contact("Website", nil, "https://vnrevival.fun", "Visit vnrevival.fun") }
-            place(385, 455, 92, 42) { contact("Discord", "discord", "https://vnrevival.fun/discord", "Join VN Revival on Discord") }
-            place(495, 455, 105, 42) { contact("Telegram", "telegram", "https://t.me/VnRevival", "Open VN Revival on Telegram") }
-            place(615, 455, 78, 42) {
-                contact("Email", "mail", "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20macOS%20r6",
+            place(282, 430, 504, 1) { Rectangle().fill(shade(0xe4dacc)) }
+            place(282, 439, 504, 22) {
+                Text("Need help with the mod or want another game translated? Write to us.")
+                    .font(.system(size: 13)).foregroundStyle(muted).multilineTextAlignment(.center)
+            }
+            place(272, 467, 96, 37) { contact("Website", nil, "https://vnrevival.fun", "Visit vnrevival.fun") }
+            place(385, 467, 92, 37) { contact("Discord", "discord", "https://vnrevival.fun/discord", "Join VN Revival on Discord") }
+            place(495, 467, 105, 37) { contact("Telegram", "telegram", "https://t.me/VnRevival", "Open VN Revival on Telegram") }
+            place(615, 467, 78, 37) {
+                contact("Email", "mail", "mailto:master1c8@proton.me?subject=Sonic%200.2.1%20macOS%20r7",
                         "Email master1c8@proton.me")
             }
-            place(704, 455, 92, 42) { contact("GitHub", "github", "https://github.com/Master1C8", "Open Master1C8 on GitHub") }
+            place(704, 467, 92, 37) { contact("GitHub", "github", "https://github.com/Master1C8", "Open Master1C8 on GitHub") }
         }
     }
 

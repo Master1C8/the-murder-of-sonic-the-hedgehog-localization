@@ -1,6 +1,25 @@
 # Installer checkpoint
 
-## macOS picker and footer cleanup · revision r6
+## Contact message · Windows r6 and macOS r7
+
+- Added an English invitation to request help with the mod or suggest another
+  game for translation above the contact row on both platforms. The macOS
+  bundle build is 207. The SwiftUI render is
+  dist/native/r7/preview/macos/ready.webp, SHA-256
+  318de5b9f66dd7ca25c524f9e6ea202e3e9b8c60a380cfee964971cd3e7d29a5.
+- Install fresh Steam test inputs on the external drive. On this Mac the
+  library is KINGSTONMAC. Windows uses its ordinary guest Steam library
+  with the VM disk on that same external drive. Verify the location and
+  fresh download before using a copy as a clean control.
+- The preceding macOS r6 passed Russian page selection, install, launch
+  from the installer, a second Steam launch with the app unavailable, and
+  selection priority when opened from the Chinese archive. Uninstall restored
+  the original assembly bytes and removed the translation. It changed
+  Assembly-CSharp.dll from mode 0755 to 0644, so complete restoration
+  remains a failing acceptance check. The contact change does not alter
+  transaction behavior. Keep r6 evidence separate from r7.
+
+## macOS picker and footer cleanup · revision r6 (historical)
 
 - Removed the Steam and globe glyphs from the macOS pickers. The Website
   link has a text label. The bundle contains the four remaining contact

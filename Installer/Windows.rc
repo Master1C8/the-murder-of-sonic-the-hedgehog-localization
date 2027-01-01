@@ -42,6 +42,7 @@ BEGIN
     ACTION("Download Update",124)
     ACTION("Installation Help",123)
     TEXT_ITEM("",156)
+    TEXT_ITEM("Need help with the mod or want another game translated? Write to us.",157)
     ACTION("Website",130)
     ACTION("Discord",131)
     ACTION("Telegram",132)

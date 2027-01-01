@@ -181,7 +181,7 @@ impl Canvas {
             CENTER,
         );
         self.text(
-            "Translation 0.2.1  ·  r5",
+            "Translation 0.2.1  ·  r6",
             (0, 447, 242, 22),
             13,
             400,
@@ -260,6 +260,7 @@ impl Canvas {
             154 => self.text(s, b, 14, 400, MUTED, LINE),
             155 => self.text(s, b, 13, 400, MUTED, LINE | DT_RIGHT),
             156 => self.panel(b, 0, 0xe4dacc, 0xe4dacc),
+            157 => self.text(s, b, 13, 400, MUTED, CENTER),
             117 => self.status(s, b),
             120 => {
                 let fill = if disabled {

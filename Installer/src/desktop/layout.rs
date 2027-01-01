@@ -25,12 +25,13 @@ pub const CONTROLS: &[(i32, Bounds)] = &[
     (122, (275, 377, 148, 38)),
     (124, (435, 377, 174, 38)),
     (123, (622, 377, 171, 38)),
-    (156, (282, 439, 504, 1)),
-    (130, (272, 455, 96, 42)),
-    (131, (385, 455, 92, 42)),
-    (132, (495, 455, 105, 42)),
-    (133, (615, 455, 78, 42)),
-    (134, (704, 455, 92, 42)),
+    (156, (282, 430, 504, 1)),
+    (157, (282, 439, 504, 22)),
+    (130, (272, 467, 96, 37)),
+    (131, (385, 467, 92, 37)),
+    (132, (495, 467, 105, 37)),
+    (133, (615, 467, 78, 37)),
+    (134, (704, 467, 92, 37)),
 ];
 
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
@@ -148,7 +149,7 @@ mod tests {
                     }
                     let visible = |id| rects.iter().any(|r| r.0 == id);
                     assert!((130..=134).all(visible));
-                    assert!(visible(122) && visible(123) && visible(117));
+                    assert!(visible(122) && visible(123) && visible(117) && visible(157));
                     assert_eq!(visible(120), !state.busy && !state.details);
                     assert_eq!(visible(119), state.busy);
                     assert_eq!(visible(140), state.details);

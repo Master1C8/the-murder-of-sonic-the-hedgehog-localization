@@ -2,7 +2,7 @@
 
 The new development path uses the shared Rust engine, a Steam-specific adapter
 and native Win32 and SwiftUI windows. Release 0.2.1 supplies the unchanged
-translations. The installer revision is r5 on Windows and r6 on macOS. The previous
+translations. The installer revision is r6 on Windows and r7 on macOS. The previous
 builders and their original mode remain available for archival recovery.
 
 ## Build
@@ -29,7 +29,7 @@ cargo clippy --release --locked --target x86_64-pc-windows-gnu --all-targets -- 
 Use the macos or windows build argument to select one platform. Both builders
 restore the pinned release inputs through Scripts/restore_archival_inputs.py,
 validate the full input tree and generate a compressed bank and compiled index.
-Windows output goes under dist/native/r5 and macOS output under dist/native/r6.
+Windows output goes under dist/native/r6 and macOS output under dist/native/r7.
 The EXE embeds the bank as RCDATA 102. Both
 platforms use their pinned xdelta3 helper and license from the restored bank.
 The helper runs from a private temporary directory using fixed filenames.
@@ -54,11 +54,11 @@ supply the complete inventory. Never distribute the neutral base as a variant.
 ~~~sh
 game="$PWD"
 (cd ../SiteForMods && node --import tsx scripts/prepare-installer-downloads.ts \
-  "$game"/dist/native/r5/Sonic-windows-*.vnr-base.zip \
-  "$game/Installer/acceptance-windows.json" "$game/dist/native/r5/pages-windows")
+  "$game"/dist/native/r6/Sonic-windows-*.vnr-base.zip \
+  "$game/Installer/acceptance-windows.json" "$game/dist/native/r6/pages-windows")
 (cd ../SiteForMods && node --import tsx scripts/prepare-installer-downloads.ts \
-  "$game"/dist/native/r6/Sonic-macos-*.vnr-base.zip \
-  "$game/Installer/acceptance-macos.json" "$game/dist/native/r6/pages-macos")
+  "$game"/dist/native/r7/Sonic-macos-*.vnr-base.zip \
+  "$game/Installer/acceptance-macos.json" "$game/dist/native/r7/pages-macos")
 ~~~
 
 ## Window design
