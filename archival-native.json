@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "repository": "Master1C8/the-murder-of-sonic-the-hedgehog-localization",
+  "releaseTag": "source-archive-0.2.1-r6-r8",
+  "draft": true,
+  "rebuildSourceCommit": "3e4b197f7726d7cfcc476bbdf597ba04617f2266",
+  "rebuildEngineRepository": "Master1C8/VNRevival-Installer",
+  "rebuildEngineCommit": "fd35d78ee14824ced7a566a4b5dd8455c564345e",
+  "legacyPayloadPins": "archival-inputs.json",
+  "deliverables": [
+    {
+      "platform": "windows",
+      "installerRevision": "r6",
+      "asset": "Sonic-windows-0.2.1-r6-90be13bf177a.vnr-base.zip",
+      "sourceCommit": "90be13bf177ac796134f43eca62a6864e9a46cab",
+      "engineCommit": "7a26086f11a08bf87a5d081d03a16045167e3771",
+      "bytes": 62930715,
+      "sha256": "bf9bcc75ff3aff0d7c8dce6aa517e4a96d2b72f2b7f3150af388decdf4eaa6b5"
+    },
+    {
+      "platform": "macos",
+      "installerRevision": "r8",
+      "asset": "Sonic-macos-0.2.1-r8-3e4b197f7726.vnr-base.zip",
+      "sourceCommit": "3e4b197f7726d7cfcc476bbdf597ba04617f2266",
+      "engineCommit": "fd35d78ee14824ced7a566a4b5dd8455c564345e",
+      "bytes": 63902796,
+      "sha256": "5682a3383c9f1a25203f35ef4d074041ad228b970dfa2460154b3520ada60aec"
+    }
+  ],
+  "evidence": {
+    "asset": "Sonic-Native-Steam-Release-Evidence-20270102.zip",
+    "bytes": 157614611,
+    "sha256": "49970c7299db84868c605ada854a4b189033e59d5e0303150216a891cdac1b34",
+    "sourcePaths": 593,
+    "objects": 418
+  },
+  "verification": {
+    "date": "2027-01-02",
+    "host": "macOS 27.3.1",
+    "swiftSDK": "27.3",
+    "rustVersion": "1.101.0",
+    "mingwGccVersion": "16.2.0",
+    "legacyPayloadFilesReadBack": 214,
+    "freshLanguageBanksMatchPublishedInstallers": true,
+    "builds": [
+      "windows",
+      "macos"
+    ],
+    "bankSha256": {
+      "windows": "ed576cab5c0ebbd8785ad957dcb2e2665ed20058999a729e081e653acb7e2e07",
+      "macos": "b8a259654c720c5a5c80e9082be36531e9a327d1a3035ce8fdef1c7053e3db1d"
+    }
+  }
+}
